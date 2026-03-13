@@ -1,0 +1,109 @@
+<!-- Buyer Profile Page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Buyer Profile</title>
+
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+        #mapBox {
+            height: 250px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <div class="container mt-5">
+
+        <h2 class="mb-4 text-success">🛒 Buyer Profile</h2>
+
+        <div class="card shadow">
+            <div class="card-body">
+
+                <h4 class="card-title text-primary">{{ buyer.Name }}</h4>
+
+                <p><strong>Phone:</strong> {{ buyer.Phone }}</p>
+                <p><strong>Email:</strong> {{ buyer.Email }}</p>
+                <p><strong>Aadhar:</strong> {{ buyer.Aadhar }}</p>
+                <p><strong>Business Name:</strong> {{ buyer.BusinessName }}</p>
+
+                <!-- NEW: LOCATION DISPLAY -->
+                <p><strong>Location:</strong> {{ buyer.Location }}</p>
+
+                <!-- MAP -->
+                <div id="mapBox"></div>
+
+                <!-- UPDATE LOCATION BUTTON -->
+                <button onclick="updateLocation()" class="btn btn-success mt-3">
+                    📍 Update My Location
+                </button>
+
+            </div>
+        </div>
+
+        <a href="/buyer_dashboard" class="btn btn-primary mt-3">⬅ Back to Dashboard</a>
+    </div>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script>
+        // Show Location on Map
+        let savedLocation = `{{ buyer.Location }}`;
+
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(savedLocation)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.length > 0) {
+                    let lat = data[0].lat;
+                    let lon = data[0].lon;
+
+                    let map = L.map('mapBox').setView([lat, lon], 14);
+
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19
+                    }).addTo(map);
+
+                    L.marker([lat, lon]).addTo(map)
+                        .bindPopup("📍 Your Current Location")
+                        .openPopup();
+                }
+            });
+
+        // Update Location (Auto Detect)
+        function updateLocation() {
+            if (!navigator.geolocation) {
+                alert("GPS not supported in your device.");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(pos => {
+                let lat = pos.coords.latitude;
+                let lon = pos.coords.longitude;
+
+                // Convert lat/lon → address using OpenStreetMap (FREE)
+                fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+                    .then(res => res.json())
+                    .then(data => {
+                        let location_name = data.display_name || `${lat},${lon}`;
+
+                        // Send to backend
+                        fetch("/save_location", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                location_name: location_name
+                            })
+                        }).then(() => location.reload());
+                    });
+            });
+        }
+    </script>
+
+</body>
+</html>

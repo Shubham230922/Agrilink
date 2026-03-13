@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Make Payment | AgriLink</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>💳 Make Payment</h1>
+    <nav>
+        <a href="{{ url_for('buyer_dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ url_for('buyer_orders') }}">📦 My Orders</a>
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>Order #{{ order.OrderID }} — {{ order.ProduceName }}</h2>
+        <p><strong>Farmer:</strong> {{ order.FarmerName }}</p>
+        <p><strong>Total Amount:</strong> ₹{{ order.TotalAmount }}</p>
+
+        <form method="POST">
+            <label for="payment_method">Select Payment Method:</label>
+            <select name="payment_method" id="payment_method" required>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Cash">Cash</option>
+            </select>
+
+            <button type="submit" class="btn">Confirm Payment</button>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

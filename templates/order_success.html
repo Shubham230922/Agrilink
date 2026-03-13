@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Order Success</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="container success-page">
+    <h2>✅ Order Placed Successfully!</h2>
+    <p><b>Produce:</b> {{ produce['Name'] }}</p>
+    <p><b>Quantity:</b> {{ quantity }}</p>
+    <p><b>Total Amount:</b> ₹{{ total }}</p>
+    <a href="{{ url_for('buyer_orders') }}" class="btn">View My Orders</a>
+  </div>
+</body>
+</html>

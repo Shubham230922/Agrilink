@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Order Successful | AgriLink</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header>
+    <h1>🌾 AgriLink - Order Successful</h1>
+    <nav>
+        <a href="{{ url_for('buyer_dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ url_for('browse_produce') }}">🛍️ Browse More</a>
+        <a href="{{ url_for('transactions') }}">💰 Transactions</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+    </nav>
+</header>
+
+<main>
+    <div class="success-box">
+        <h2>✅ Order Placed Successfully!</h2>
+        <p>Thank you for your order. Your request has been sent to the farmer.</p>
+        <hr>
+
+        <h3>🧺 Produce Details</h3>
+        <p><strong>Product Name:</strong> {{ produce.Name }}</p>
+        <p><strong>Price per Unit:</strong> ₹{{ produce.PricePerUnit }}</p>
+        <p><strong>Total Amount:</strong> ₹{{ total }}</p>
+
+        <div class="buttons">
+            <a href="{{ url_for('buyer_dashboard') }}" class="btn">🏠 Go to Dashboard</a>
+            <a href="{{ url_for('browse_produce') }}" class="btn">🛒 Browse More</a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

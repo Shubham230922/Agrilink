@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Machinery Rentals</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .rental-card {
+      transition: all 0.3s ease;
+    }
+
+    .rental-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container">
+      <span class="navbar-brand">🚜 Machinery Rental History</span>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('farmer_dashboard') }}" class="btn btn-outline-light">
+          <i class="bi bi-house"></i> Dashboard
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn btn-light">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Machinery You Have Rented -->
+    <div class="card mb-4 shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">🚜 Machinery You Have Rented</h4>
+      </div>
+      <div class="card-body">
+        {% if rented %}
+        <div class="row g-4">
+          {% for r in rented %}
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 rental-card">
+              <div class="card-body">
+                <h5 class="card-title">{{ r['Name'] }}</h5>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Owner:</span>
+                    <span class="fw-bold">{{ r['OwnerName'] }}</span>
+                  </div>
+
+                  {% if r['Status'] == 'Active' %}
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Owner Phone:</span>
+                    <span class="fw-bold">{{ r['OwnerPhone'] }}</span>
+                  </div>
+                  {% endif %}
+
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Days:</span>
+                    <span class="fw-bold">{{ r['Days'] }}</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Total:</span>
+                    <span class="fw-bold text-success">₹{{ r['TotalAmount'] }}</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Status:</span>
+                    <span class="badge {{ 'bg-success' if r['Status']=='Returned' else 'bg-primary' }}">
+                      {{ r['Status'] }}
+                    </span>
+                  </div>
+
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Date:</span>
+                    <span>{{ r['RentDate'] }}</span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+          <div class="mb-3">📭</div>
+          <p class="text-muted mb-0">You haven't rented any machinery yet.</p>
+          <a href="{{ url_for('browse_machinery') }}" class="btn btn-primary mt-3">
+            Browse Available Machinery
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Machinery You Have Given for Rent -->
+    <div class="card shadow-sm">
+      <div class="card-header bg-success text-white">
+        <h4 class="mb-0">💰 Machinery You Have Given for Rent</h4>
+      </div>
+
+      <div class="card-body">
+
+        {% if given %}
+        <div class="row g-4">
+          {% for g in given %}
+          <div class="col-md-6 col-lg-4">
+            <div class="card h-100 rental-card">
+              <div class="card-body">
+                <h5 class="card-title">{{ g['Name'] }}</h5>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Renter:</span>
+                    <span class="fw-bold">{{ g['RenterName'] }}</span>
+                  </div>
+
+                  {% if g['Status'] == 'Active' %}
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Renter Phone:</span>
+                    <span class="fw-bold">{{ g['RenterPhone'] }}</span>
+                  </div>
+                  {% endif %}
+
+                  <!-- ACCEPT / REJECT BUTTONS -->
+                  {% if g['Status'] == 'Requested' %}
+                  <form method="post" action="/accept_rent/{{ g['RequestID'] }}" class="mt-2"
+                    style="display:inline-block;">
+                    <button type="submit" class="btn btn-success btn-sm me-2">Accept</button>
+                  </form>
+
+                  <form method="post" action="/reject_rent/{{ g['RequestID'] }}" class="mt-2"
+                    style="display:inline-block;">
+                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                  </form>
+                  {% endif %}
+
+                  <div class="d-flex justify-content-between mt-2">
+                    <span class="text-muted">Days:</span>
+                    <span class="fw-bold">{{ g['Days'] }}</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Total:</span>
+                    <span class="fw-bold text-success">₹{{ g['TotalAmount'] }}</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Status:</span>
+                    <span class="badge bg-warning">{{ g['Status'] }}</span>
+                  </div>
+
+                  <div class="d-flex justify-content-between">
+                    <span class="text-muted">Date:</span>
+                    <span>{{ g['RentDate'] }}</span>
+                  </div>
+
+                </div>
+
+                {% if g['Status'] == 'Rented' or g['Status'] == 'Active' %}
+                <div class="text-center mt-3">
+                  <a href="{{ url_for('mark_returned', rental_id=g['RentalID']) }}" class="btn btn-success w-100">
+                    <i class="bi bi-check2-circle"></i> Mark as Returned
+                  </a>
+                </div>
+                {% endif %}
+
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="text-center py-4">
+          <div class="mb-3">📭</div>
+          <p class="text-muted mb-0">You haven't listed any machinery for rent.</p>
+          <a href="{{ url_for('add_machinery') }}" class="btn btn-success mt-3">
+            Add New Machinery
+          </a>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

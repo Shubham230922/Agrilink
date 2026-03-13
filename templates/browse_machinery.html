@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Browse Machinery</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <h2>🔍 Browse Available Machinery</h2>
+        <a href="{{ url_for('farmer_dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ url_for('logout') }}">🚪 Logout</a>
+    </nav>
+
+    <div class="container">
+        {% if machinery %}
+            {% for m in machinery %}
+            <div class="card">
+                <h3>{{ m['Name'] }}</h3>
+                <p><b>Description:</b> {{ m.get('Description', '') }}</p>
+                <p><b>Rent Price:</b> ₹{{ '%.2f'|format(m['RentPrice'] if m['RentPrice'] is not none else 0) }}/day</p>
+                <p><b>Owner:</b> {{ m.get('OwnerName') or m.get('FarmerName') }}</p>
+                <p><b>Contact:</b> {{ m.get('OwnerPhone') or m.get('FarmerPhone') or 'N/A' }}</p>
+
+                <form action="{{ url_for('rent_machinery', machinery_id=m['MachineryID']) }}" method="POST">
+                    <label>Days to Rent:</label>
+                    <input type="number" name="days" min="1" required>
+                    <button type="submit" class="btn">🚜 Rent</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No machinery available for rent right now.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

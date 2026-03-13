@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Transactions</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container-fluid">
+      <span class="navbar-brand">💰 Transaction History</span>
+      <div>
+        {% if role == 'Farmer' %}
+        <a href="{{ url_for('farmer_dashboard') }}" class="btn btn-light">🏠 Dashboard</a>
+        {% else %}
+        <a href="{{ url_for('buyer_dashboard') }}" class="btn btn-light">🏠 Dashboard</a>
+        {% endif %}
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">🚪 Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <h2 class="text-center mb-4">Your Transaction Summary</h2>
+
+    {% if transactions %}
+      {% for t in transactions %}
+      <div class="card">
+        <p><b>Type:</b> {{ t['TransactionType'] }}</p>
+        <p><b>Amount:</b> ₹{{ t['Amount'] }}</p>
+        <p><b>Date:</b> {{ t['TransactionDate'] }}</p>
+        <p><b>Status:</b> 
+          {% if t['Status'] == 'Pending' %}
+            <span class="warning-text">🕓 Pending</span>
+          {% elif t['Status'] == 'Completed' %}
+            <span class="success-text">✅ Completed</span>
+          {% elif t['Status'] == 'Rejected' %}
+            <span class="error-text">❌ Rejected</span>
+          {% else %}
+            {{ t['Status'] }}
+          {% endif %}
+        </p>
+        <p>
+          {% if role == 'Buyer' %}
+            <b>Farmer:</b> {{ t['FarmerName'] }}
+          {% else %}
+            <b>Buyer:</b> {{ t['BuyerName'] }}
+          {% endif %}
+        </p>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-center">No transactions yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

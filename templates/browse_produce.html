@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Browse Produce</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <h2>🛒 Browse Available Produce</h2>
+    <a href="{{ url_for('buyer_dashboard') }}">🏠 Dashboard</a>
+    <a href="{{ url_for('buyer_orders') }}">📦 My Orders</a>
+    <a href="{{ url_for('logout') }}">🚪 Logout</a>
+  </nav>
+
+  <div class="container">
+    {% for item in produces %}
+    <div class="card">
+      <h3>{{ item['Name'] }}</h3>
+      <p><b>Category:</b> {{ item['Category'] }}</p>
+      <p><b>Price:</b> ₹{{ item['PricePerUnit'] }} per unit</p>
+      <p><b>Farmer:</b> {{ item['FarmerName'] }}</p>
+      <p><b>Phone:</b> {{ item['FarmerPhone'] }}</p>
+
+      <form method="POST" action="{{ url_for('place_order', produce_id=item['ProduceID']) }}">
+        <input type="number" name="quantity" placeholder="Enter Quantity" min="1" required>
+        <button type="submit" class="btn">Buy Now</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</body>
+</html>

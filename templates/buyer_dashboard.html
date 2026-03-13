@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Buyer Dashboard | AgriLink</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    .produce-card, .order-card {
+      transition: transform 0.2s;
+    }
+    .produce-card:hover, .order-card:hover {
+      transform: translateY(-5px);
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+  <!-- Navbar with Language Toggle and Profile Button -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+    <div class="container">
+      <span class="navbar-brand fw-bold">🌾 AgriLink Buyer Dashboard</span>
+      <div class="d-flex gap-2 align-items-center">
+        <div class="form-check form-switch me-3">
+          <input class="form-check-input" type="checkbox" id="langToggle">
+          <label class="form-check-label" for="langToggle">मराठी / English</label>
+        </div>
+        <a href="/buyer_profile" class="btn btn-light me-2">
+          <i class="bi bi-person-circle"></i> {{ session['name'] }}'s Profile
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn btn-light">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <div class="container py-4">
+
+    <!-- Produce Section with Search/Filter/Sort -->
+    <div class="mb-5">
+      <h3 class="mb-3">🛍️ Available Produce</h3>
+      <div class="row mb-4 g-2">
+        <div class="col-12 col-md-3">
+          <input type="text" class="form-control" id="searchInput" placeholder="Search products...">
+        </div>
+        <div class="col-6 col-md-2">
+          <select class="form-select" id="filterType">
+            <option value="">All Types</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Grains">Grains</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Spices">Spices</option>
+            <!-- Add more types as needed -->
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <select class="form-select" id="filterFarmer">
+            <option value="">All Farmers</option>
+            {% for farmer in farmer_list %}
+              <option value="{{ farmer['FarmerName'] }}">{{ farmer['FarmerName'] }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <select class="form-select" id="filterPrice">
+            <option value="">All Prices</option>
+            <option value="low">Below ₹50</option>
+            <option value="mid">₹50-₹100</option>
+            <option value="high">Above ₹100</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <select class="form-select" id="sortSelect">
+            <option value="">Sort By</option>
+            <option value="priceLow">Lowest Price First</option>
+            <option value="stockHigh">Most Available Stock</option>
+          </select>
+        </div>
+      </div>
+      <div class="row g-4" id="produce-list">
+        {% if produce_list %}
+          {% for produce in produce_list %}
+          <div class="col-md-6 col-lg-4 produce-item" data-type="{{ produce['CategoryName'] }}" data-farmer="{{ produce['FarmerName'] }}" data-price="{{ produce['PricePerUnit'] }}">
+            <div class="card produce-card shadow-sm">
+              <div class="card-body">
+                <h5 class="card-title">{{ produce['Name'] }}</h5>
+                <p><strong>Farmer:</strong> <a href="#" class="farmer-link" data-farmer-id="{{ produce['FarmerID'] }}" title="View farmer profile">{{ produce['FarmerName'] }}</a></p>
+                <p><strong>Price:</strong> ₹{{ produce['PricePerUnit'] }} / unit</p>
+                <p><strong>Available:</strong> {{ produce['Quantity'] }} units</p>
+                <form class="d-flex gap-2 add-to-cart-form" data-produce-id="{{ produce['ProduceID'] }}">
+                  <input type="hidden" name="produce_id" value="{{ produce['ProduceID'] }}">
+                  <div class="input-group align-items-center" style="max-width:150px;">
+                    <button type="button" class="btn btn-outline-secondary btn-qty-minus">-</button>
+                    <input type="number" name="quantity" class="form-control text-center" min="1" max="{{ produce['Quantity'] }}" value="1" required style="width: 60px; font-size: 1rem; padding: 0.375rem 0.5rem;">
+                    <button type="button" class="btn btn-outline-secondary btn-qty-plus">+</button>
+                  </div>
+                  <button type="button" class="btn btn-warning btn-add-cart ms-2" title="Add to cart" style="min-width: 90px; font-weight: 500; font-size: 1rem;">
+                    <i class="bi bi-cart-plus"></i> Add
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <div class="fs-1">🥦</div>
+            <p>No produce available right now. Please check later.</p>
+          </div>
+        {% endif %}
+      </div>
+      <!-- Cart Summary -->
+      <div class="mt-5">
+        <h5><i class="bi bi-cart"></i> My Cart</h5>
+        <div id="cart-summary" class="border rounded p-3 bg-white"></div>
+        <button class="btn btn-success mt-2" id="checkoutBtn" style="display:none;">
+          <i class="bi bi-bag-check"></i> Checkout
+        </button>
+      </div>
+    </div>
+
+    <hr class="my-5">
+
+    <!-- Orders Section -->
+    <div>
+      <h3 class="mb-3">📋 My Orders</h3>
+      <div id="orders-container" class="row g-4">
+        {% if orders %}
+          {% for order in orders %}
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm order-card">
+              <div class="card-body">
+                <h5 class="card-title">{{ order['ProduceName'] }}</h5>
+                <p><strong>Farmer:</strong> <a href="#" class="farmer-link" data-farmer-id="{{ order['FarmerID'] }}" title="View farmer profile">{{ order['FarmerName'] }}</a></p>
+                <p><strong>Quantity:</strong> {{ order['Quantity'] }}</p>
+                <p><strong>Total:</strong> ₹{{ order['TotalAmount'] }}</p>
+                <p>
+                  <strong>Status:</strong>
+                  <span class="badge bg-{{ 'warning' if order['Status']=='Pending' else 'success' if order['Status']=='Accepted' else 'info' if order['Status']=='Delivered' else 'danger' }}">
+                    {{ order['Status'] }}
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center text-muted py-5">
+            <div class="fs-1">📭</div>
+            <p>You haven't placed any orders yet.</p>
+          </div>
+        {% endif %}
+      </div>
+      <!-- Recommendations -->
+      <div class="mt-5">
+        <h5><i class="bi bi-stars"></i> Recommended for You</h5>
+        <div id="recommendations" class="border rounded p-3 bg-white"></div>
+      </div>
+      <!-- Analytics -->
+      <div class="mt-5">
+        <h5><i class="bi bi-bar-chart"></i> My Analytics</h5>
+        <div id="analytics" class="border rounded p-3 bg-white"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Order Update Script -->
+  <script>
+        // Language toggle (Marathi/English) placeholder
+        document.getElementById('langToggle').addEventListener('change', function() {
+          // TODO: Implement language switching logic
+          alert('Language switching coming soon!');
+        });
+
+        // Quantity selector plus/minus
+        document.querySelectorAll('.btn-qty-minus').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const input = this.nextElementSibling;
+            let val = parseInt(input.value) || 1;
+            if (val > 1) input.value = val - 1;
+          });
+        });
+        document.querySelectorAll('.btn-qty-plus').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const input = this.previousElementSibling;
+            let val = parseInt(input.value) || 1;
+            const max = parseInt(input.getAttribute('max'));
+            if (val < max) input.value = val + 1;
+          });
+        });
+
+        // Cart system (frontend only, backend integration needed)
+        let cart = [];
+        function updateCart() {
+          const cartSummary = document.getElementById('cart-summary');
+          cartSummary.innerHTML = cart.length ? cart.map(item =>
+            `<div class='d-flex justify-content-between align-items-center mb-2'>
+              <span>${item.name} <span class='badge bg-info'>x${item.qty}</span></span>
+              <span>₹${item.price * item.qty}</span>
+              <button class='btn btn-sm btn-danger btn-remove-cart' data-id='${item.id}'>Remove</button>
+            </div>`
+          ).join('') : '<span class="text-muted">Cart is empty.</span>';
+          document.getElementById('checkoutBtn').style.display = cart.length ? 'inline-block' : 'none';
+        }
+        document.querySelectorAll('.btn-add-cart').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const form = this.closest('.add-to-cart-form');
+            const id = form.querySelector('[name=produce_id]').value;
+            const name = form.closest('.card-body').querySelector('.card-title').textContent;
+            // Correctly extract price from the price paragraph
+            const priceText = Array.from(form.closest('.card-body').querySelectorAll('p'))
+              .find(p => p.textContent.includes('Price:'))?.textContent || '';
+            const priceMatch = priceText.match(/₹([0-9.]+)/);
+            const price = priceMatch ? parseFloat(priceMatch[1]) : 0;
+            const qty = parseInt(form.querySelector('[name=quantity]').value) || 1;
+            const max = parseInt(form.querySelector('[name=quantity]').getAttribute('max'));
+            if (qty > max) return alert('Quantity exceeds available stock!');
+            const existing = cart.find(item => item.id === id);
+            if (existing) existing.qty += qty;
+            else cart.push({id, name, price, qty});
+            updateCart();
+          });
+        });
+        document.getElementById('cart-summary').addEventListener('click', function(e) {
+          if (e.target.classList.contains('btn-remove-cart')) {
+            cart = cart.filter(item => item.id !== e.target.dataset.id);
+            updateCart();
+          }
+        });
+        document.getElementById('checkoutBtn').addEventListener('click', function() {
+          // Integrate with backend
+          if (!cart.length) return alert('Cart is empty!');
+          fetch('/place_order_cart', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({cart})
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              alert('Order placed successfully!');
+              cart = [];
+              updateCart();
+              window.location.reload();
+            } else {
+              alert(data.error || 'Order failed.');
+            }
+          })
+          .catch(() => alert('Order failed.'));
+        });
+
+        // Search/filter/sort logic (frontend only)
+        function filterProduce() {
+          const search = document.getElementById('searchInput').value.toLowerCase();
+          const type = document.getElementById('filterType').value;
+          const farmer = document.getElementById('filterFarmer').value;
+          const price = document.getElementById('filterPrice').value;
+          const sort = document.getElementById('sortSelect').value;
+          let items = Array.from(document.querySelectorAll('.produce-item'));
+          items.forEach(item => {
+            let show = true;
+            if (search && !item.querySelector('.card-title').textContent.toLowerCase().includes(search)) show = false;
+            if (type && item.dataset.type !== type) show = false;
+            if (farmer && item.dataset.farmer !== farmer) show = false;
+            if (price) {
+              const p = parseFloat(item.dataset.price);
+              if (price === 'low' && p >= 50) show = false;
+              if (price === 'mid' && (p < 50 || p > 100)) show = false;
+              if (price === 'high' && p <= 100) show = false;
+            }
+            item.style.display = show ? '' : 'none';
+          });
+          // Sorting
+          if (sort) {
+            items.sort((a, b) => {
+              if (sort === 'priceLow') return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+              if (sort === 'stockHigh') return parseInt(b.querySelector('[name=quantity]').getAttribute('max')) - parseInt(a.querySelector('[name=quantity]').getAttribute('max'));
+              return 0;
+            });
+            const list = document.getElementById('produce-list');
+            items.forEach(item => list.appendChild(item));
+          }
+        }
+        ['searchInput','filterType','filterFarmer','filterPrice','sortSelect'].forEach(id => {
+          document.getElementById(id).addEventListener('input', filterProduce);
+          document.getElementById(id).addEventListener('change', filterProduce);
+        });
+
+        // Tooltips for farmer/product info
+        document.querySelectorAll('.farmer-link').forEach(link => {
+          link.addEventListener('click', function(e) {
+            e.preventDefault();
+            // TODO: Show farmer profile modal
+            alert('Farmer profile coming soon!');
+          });
+        });
+    async function fetchOrders() {
+      try {
+        const response = await fetch("/get_orders");
+        const data = await response.json();
+        const container = document.getElementById("orders-container");
+        container.innerHTML = "";
+
+        data.forEach(order => {
+          const statusColor = 
+            order.Status === "Pending" ? "warning" :
+            order.Status === "Accepted" ? "success" :
+            order.Status === "Delivered" ? "info" :
+            "danger";
+
+          container.innerHTML += `
+            <div class="col-md-6 col-lg-4">
+              <div class="card shadow-sm order-card">
+                <div class="card-body">
+                  <h5 class="card-title">${order.ProduceName}</h5>
+                  <p><strong>Farmer:</strong> ${order.FarmerName}</p>
+                  <p><strong>Quantity:</strong> ${order.Quantity}</p>
+                  <p><strong>Total:</strong> ₹${order.TotalAmount}</p>
+                  <p><strong>Status:</strong> 
+                    <span class="badge bg-${statusColor}">${order.Status}</span>
+                  </p>
+                </div>
+              </div>
+            </div>`;
+        });
+      } catch (err) {
+        console.error("Failed to fetch orders:", err);
+      }
+    }
+
+    // Refresh every 5 seconds
+    setInterval(fetchOrders, 5000);
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

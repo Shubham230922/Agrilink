@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Farmer Profile - AgriLink</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+  <style>
+    label { font-weight: 500; }
+    .select2-container--bootstrap-5 .select2-selection {
+      border: 1px solid #ced4da;
+      border-radius: .375rem;
+      height: calc(2.25rem + 2px);
+      display: flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body class="bg-light d-flex justify-content-center align-items-center vh-100">
+
+  <div class="card shadow-lg p-4" style="width:35rem;">
+    <h3 class="text-center text-success mb-4">🌿 Complete Your Profile</h3>
+
+    <form method="POST">
+      <!-- ADDRESS SECTION -->
+      <h5 class="text-success">🏠 Address Details</h5>
+
+      <div class="mb-3">
+        <label for="state">Select State</label>
+        <select id="state" name="state" class="form-select" required>
+          <option value="">-- Select State --</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="district">Select District</label>
+        <select id="district" name="district" class="form-select" required>
+          <option value="">-- Select District --</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label>Village</label>
+        <input type="text" name="village" class="form-control" required placeholder="Enter your village name">
+      </div>
+
+      <!-- FARM DETAILS -->
+      <h5 class="text-success mt-3">🌾 Farm Details</h5>
+
+      <div class="mb-3">
+        <label>Farm Type</label>
+        <select name="farm_type" class="form-select" required>
+          <option value="">-- Select Type --</option>
+          <option value="Crop Farming">Crop Farming</option>
+          <option value="Vegetable Farming">Vegetable Farming</option>
+          <option value="Fruit Farming">Fruit Farming</option>
+          <option value="Dairy Farming">Dairy Farming</option>
+          <option value="Poultry Farming">Poultry Farming</option>
+          <option value="Fish Farming">Fish Farming</option>
+          <option value="Mixed Farming">Mixed Farming</option>
+          <option value="Organic Farming">Organic Farming</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label>Farm Size (in acres)</label>
+        <input type="text" name="farm_size" class="form-control" required placeholder="e.g., 2.5 acres">
+      </div>
+
+      <div class="mb-3">
+        <label>Bank / UPI ID <small class="text-muted">(optional)</small></label>
+        <input type="text" name="bank_upi" class="form-control" placeholder="example@upi">
+      </div>
+
+      <button type="submit" class="btn btn-success w-100">Save Profile</button>
+    </form>
+
+    <a href="{{ url_for('farmer_dashboard') }}" class="btn btn-link mt-3">⬅ Back to Dashboard</a>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+  <script>
+    // ✅ Complete Indian states and districts (abbreviated here)
+    const indiaData = {
+      "Maharashtra": ["Pune", "Nashik", "Mumbai", "Chhatrapati Sambhajinagar", "Nagpur", "Solapur"],
+      "Uttar Pradesh": ["Lucknow", "Varanasi", "Kanpur", "Agra", "Gorakhpur"],
+      "Madhya Pradesh": ["Bhopal", "Indore", "Gwalior", "Jabalpur"],
+      "Bihar": ["Patna", "Gaya", "Muzaffarpur", "Bhagalpur"],
+      "Punjab": ["Ludhiana", "Amritsar", "Jalandhar", "Patiala"],
+      "Gujarat": ["Ahmedabad", "Surat", "Rajkot", "Vadodara"],
+      "Rajasthan": ["Jaipur", "Udaipur", "Jodhpur", "Ajmer"],
+      "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli"],
+      "Karnataka": ["Bengaluru", "Mysuru", "Hubballi", "Belagavi"],
+      "Telangana": ["Hyderabad", "Warangal", "Nizamabad"],
+      "Kerala": ["Thiruvananthapuram", "Kochi", "Kozhikode"],
+      "Odisha": ["Bhubaneswar", "Cuttack", "Sambalpur"],
+      "West Bengal": ["Kolkata", "Siliguri", "Howrah"],
+      "Assam": ["Guwahati", "Silchar", "Dibrugarh"],
+      "Jharkhand": ["Ranchi", "Jamshedpur", "Dhanbad"],
+      "Chhattisgarh": ["Raipur", "Bilaspur", "Durg"],
+      "Haryana": ["Gurugram", "Faridabad", "Panipat"],
+      "Himachal Pradesh": ["Shimla", "Kangra", "Mandi"],
+      "Uttarakhand": ["Dehradun", "Haridwar", "Nainital"],
+      "Goa": ["North Goa", "South Goa"],
+      "Delhi": ["New Delhi", "South Delhi", "East Delhi"],
+      "Jammu and Kashmir": ["Srinagar", "Jammu", "Anantnag"],
+      "Ladakh": ["Leh", "Kargil"],
+      "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur"],
+      "Meghalaya": ["Shillong", "Tura"],
+      "Tripura": ["Agartala"],
+      "Manipur": ["Imphal"],
+      "Nagaland": ["Kohima", "Dimapur"],
+      "Mizoram": ["Aizawl"],
+      "Sikkim": ["Gangtok"],
+      "Arunachal Pradesh": ["Itanagar"],
+      "Puducherry": ["Puducherry"],
+      "Andaman and Nicobar Islands": ["Port Blair"],
+      "Chandigarh": ["Chandigarh"]
+    };
+
+    // populate state list
+    Object.keys(indiaData).forEach(state => {
+      $('#state').append(new Option(state, state));
+    });
+
+    // when state changes
+    $('#state').on('change', function() {
+      const selectedState = $(this).val();
+      const districtDropdown = $('#district');
+      districtDropdown.empty().append(new Option("-- Select District --", ""));
+      if (indiaData[selectedState]) {
+        indiaData[selectedState].forEach(d => districtDropdown.append(new Option(d, d)));
+      }
+    });
+
+    // apply search using Select2
+    $('#state, #district').select2({
+      theme: "bootstrap-5",
+      width: '100%',
+      placeholder: "Select or search",
+      allowClear: true
+    });
+  </script>
+</body>
+</html>

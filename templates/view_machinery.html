@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Machinery</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <h2>🧰 My Machinery</h2>
+    <a href="{{ url_for('farmer_dashboard') }}">🏠 Dashboard</a>
+    <a href="{{ url_for('logout') }}">🚪 Logout</a>
+  </nav>
+
+  <div class="container">
+    {% if machinery %}
+      {% for m in machinery %}
+        <div class="card">
+          <h3>{{ m['Name'] }}</h3>
+          <p><b>Type:</b> {{ m['Type'] }}</p>
+          <p><b>Rent Price:</b> ₹{{ m['RentPrice'] }}/day</p>
+          <p><b>Status:</b> {% if m['Availability'] %}✅ Available{% else %}❌ Rented{% endif %}</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>No machinery added yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
